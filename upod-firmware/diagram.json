@@ -1,0 +1,67 @@
+{
+    "version": 1,
+    "editor": "wokwi",
+    "author": "henrym",
+    "parts": [
+        {
+            "type": "board-esp32-s3-devkitc-1",
+            "id": "esp",
+            "top": 100,
+            "left": 100,
+            "attrs": {
+                "flashSize": "16"
+            }
+        },
+        {
+          "type": "wokwi-ssd1306",
+          "id": "ssd1306",
+          "top": 400,
+          "left": 100,
+          "rotate": 0,
+          "hide": false,
+          "attrs": { "i2c-address": "0x3D" }
+        }
+    ],
+    "connections": [
+        [
+            "esp:TX",
+            "$serialMonitor:RX",
+            "",
+            []
+        ],
+        [
+            "esp:RX",
+            "$serialMonitor:TX",
+            "",
+            []
+        ],
+        [ 
+            "esp:GND.1", 
+            "ssd1306:GND", 
+            "black", 
+            [ "v12", "*", "h0" ]
+        ],
+        [ 
+            "esp:5V", 
+            "ssd1306:VIN", 
+            "red", 
+            [ "v16", "*", "h0" ] 
+        ],
+        [ 
+            "esp:8", 
+            "ssd1306:DATA", 
+            "blue", 
+            [ "v20", "*", "h0" ]
+        ],
+        [ 
+            "esp:9",
+            "ssd1306:CLK",
+            "purple", 
+            [ "v24", "*", "h0" ] 
+        ]
+    ],
+    "serialMonitor": {
+        "display": "terminal",
+        "convertEol": true
+    }
+}
