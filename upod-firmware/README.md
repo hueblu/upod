@@ -1,0 +1,1 @@
+follow [this guide](https://docs.espressif.com/projects/rust/book/installation/index.html) for no_std and Xtensa architecture in order to build
