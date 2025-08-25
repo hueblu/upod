@@ -6,16 +6,18 @@
     holding buffers for the duration of a data transfer."
 )]
 
-use esp_hal::clock::CpuClock;
-use esp_hal::timer::systimer::SystemTimer;
-use esp_hal::timer::timg::TimerGroup;
-use esp_wifi::ble::controller::BleConnector;
 use bt_hci::controller::ExternalController;
-
-use log::info;
+use esp_hal::{
+    clock::CpuClock,
+    gpio::{Level, Output, OutputConfig},
+    timer::timg::TimerGroup,
+};
+use esp_wifi::ble::controller::BleConnector;
 
 use embassy_executor::Spawner;
-use embassy_time::{ Duration, Timer };
+use embassy_time::{Duration, Timer};
+
+use log::info;
 
 use esp_backtrace as _;
 
@@ -37,24 +39,24 @@ async fn main(spawner: Spawner) {
     esp_alloc::heap_allocator!(size: 64 * 1024);
     esp_alloc::heap_allocator!(#[unsafe(link_section = ".dram2_uninit")] size: 64 * 1024);
     info!("heap space allocated\r");
-    
+
     // initialize embassy executor
     let timer0 = TimerGroup::new(peripherals.TIMG1);
     esp_hal_embassy::init(timer0.timer0);
     info!("embassy executor initialized\r");
-    
+
     // initialize HAL WIFI layer
     let rng = esp_hal::rng::Rng::new(peripherals.RNG);
     let timer1 = TimerGroup::new(peripherals.TIMG0);
-    let wifi_init = esp_wifi::init(timer1.timer0, rng)
-        .expect("Failed to initialize WIFI/BLE controller\r");
+    let wifi_init =
+        esp_wifi::init(timer1.timer0, rng).expect("Failed to initialize WIFI/BLE controller\r");
     info!("HAL WIFI layer initialized\r");
 
     // initialize WIFI controller
-    let (mut _wifi_controller, _interfaces) = esp_wifi::wifi::new(&wifi_init, peripherals.WIFI) 
+    let (mut _wifi_controller, _interfaces) = esp_wifi::wifi::new(&wifi_init, peripherals.WIFI)
         .expect("Failed to initialize WIFI controller");
     info!("WIFI controller initialized\r");
-    
+
     // initialize BLE controller
     let transport = BleConnector::new(&wifi_init, peripherals.BT);
     let _ble_controller = ExternalController::<_, 20>::new(transport);
@@ -63,6 +65,11 @@ async fn main(spawner: Spawner) {
     //TODO: spawn async tasks
     let _ = spawner;
 
+    let _pin1 = Output::new(peripherals.GPIO1, Level::Low, OutputConfig::default());
+    let mut pin2 = Output::new(peripherals.GPIO2, Level::High, OutputConfig::default());
 
-    loop {}
+    loop {
+        pin2.toggle();
+        Timer::after(Duration::from_millis(500)).await;
+    }
 }
